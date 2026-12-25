@@ -1,8 +1,9 @@
 # YomkCli
 
-`yomk` 命令行框架：插件式命令分发。安装为顶层包 `yomkcli`（`yomkcli.cli`
-子包承载框架）。框架本体不含任何具体命令——命令域（pkg / doctor 等）以
-独立插件分发。
+`yomk` 命令行框架：插件式命令分发，cli 为宿主（顶层包 `yomkcli`，
+`yomkcli.cli` 子包承载框架）。命令插件独立分发、经 `yomkcli.command`
+entry point 注册进宿主——本仓自带 doctor 安装体检插件（`doctor/` 目录，
+分发名 `yomkcli-doctor`）。
 
 ## 扩展协议
 
@@ -33,9 +34,9 @@ world = "hello_pkg.verb:WorldVerb"
 ## 构建与安装
 
 ```bash
-python3 build_whl.py              # 仅构建 whl（产物 dist/）
+python3 build_whl.py              # 仅构建 whl（产物 dist/：宿主 + doctor 插件）
 python3 build_whl.py --install    # 构建 + 装进当前环境
-yomk                              # 无命令参数 → 顶层 help
+yomk doctor                       # 安装体检
 yomk -h                           # 顶层 help
 ```
 

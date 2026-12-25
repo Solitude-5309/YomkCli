@@ -1,0 +1,1 @@
+"""yomkcli.doctor.api: collection domain functions under yomk doctor."""

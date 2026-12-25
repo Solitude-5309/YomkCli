@@ -1,7 +1,7 @@
 """yomk CLI entry: enumerate yomkcli.command and dispatch via argparse.
 
 yomk 命令行主入口：从 yomkcli.command entry_points group 枚举一级命令
-（统一注册面——框架本体零命令，命令域与用户插件同机制注册），逐命令
+（统一注册面——内置命令域与用户插件同机制注册），逐命令
 add_arguments 挂子解析器后交 argparse 分发；单插件加载失败警告跳过
 （不弄瘫主入口与其它插件），group 枚举为空说明尚未安装任何命令插件
 （独立框架常态，引导安装命令插件包，不视作安装面损坏）。

@@ -24,7 +24,7 @@ where = ["."]
 namespaces = true
 
 [tool.setuptools.package-data]
-"*" = ["*.pyi", "py.typed"]
+"*" = ["py.typed"]
 
 [tool.setuptools.dynamic]
 version = {attr = "yomkcli.cli._version.__version__"}

@@ -3,12 +3,15 @@
 打包面三件套与框架源码：
 
 - `pyproject.toml` — 打包声明：console script `yomk`、dynamic version、
-  `*.pyi` / `py.typed` 打包
+  `py.typed` 打包（PEP 561，类型面由源码内联标注承载）
 - `setup.cfg` — setuptools 命令配置：构建中间产物隔离到仓库根
   `build/cli/` 子目录（`build/` 为多项目共享根，一包一子目录）
 - `setup.py` — 薄 hook：预建隔离目录（`egg_info` 不自建 `egg_base`，
   目录缺失会直接报错）
 - `yomkcli/cli/` — 框架源码（协议 + 分发器）
+
+命令插件为独立项目（如本仓 `doctor/`），经 `yomkcli.command` entry
+point 注册进宿主、以 pip 依赖声明宿主分发。
 
 ## 模块
 

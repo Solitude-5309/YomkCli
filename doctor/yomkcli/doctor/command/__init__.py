@@ -1,0 +1,1 @@
+"""yomkcli.doctor.command: first-level command extension under yomkcli.doctor."""
