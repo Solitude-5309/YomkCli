@@ -1,32 +1,30 @@
-# YomkCli
+# cli/ — yomkcli 框架包
 
-`yomk` 命令行框架：插件式命令分发。安装为顶层包 `yomkcli`（`yomkcli.cli`
-子包承载框架）。框架本体不含任何具体命令——命令域（pkg / doctor 等）以
-独立插件分发。
+打包面三件套与框架源码：
 
-## 扩展协议
+- `pyproject.toml` — 打包声明：console script `yomk`、dynamic version、
+  `*.pyi` / `py.typed` 打包
+- `setup.cfg` — setuptools 命令配置：构建中间产物隔离到仓库根
+  `build/cli/` 子目录（`build/` 为多项目共享根，一包一子目录）
+- `setup.py` — 薄 hook：预建隔离目录（`egg_info` 不自建 `egg_base`，
+  目录缺失会直接报错）
+- `yomkcli/cli/` — 框架源码（协议 + 分发器）
 
-两级扩展点（见 `yomkcli/cli/contract.py`），实现方继承基类、提供
-`add_arguments`（可选）与 `main`（必须），经 entry_points 注册：
+## 模块
 
-| 层级 | entry_points group | 基类 | 命令形态 |
-| --- | --- | --- | --- |
-| 一级命令 | `yomkcli.command` | `CommandExtension` | `yomk <command>` |
-| 二级动词 | `yomkcli.<command>.verb` | `VerbExtension` | `yomk <command> <verb>` |
+- `contract.py` — 命令扩展协议：`CommandExtension` / `VerbExtension`
+  两级扩展点基类
+- `main.py` — 分发器：`setup_stdio`（stdio 统一 UTF-8）、
+  `_load_extensions`（枚举 entry_points group 并实例化扩展，坏插件警告
+  跳过）、`main`（挂子解析器后交 argparse 分发）
+- `_version.py` — 版本号唯一来源（`__version__` 常量，pyproject
+  dynamic attr 构建期回落）
 
-`NAME` 由分发器从 entry point 名自动注入；单插件加载失败警告跳过，
-不弄瘫主入口与其它插件。一级命令聚合动词时，在 `add_arguments` 里枚举
-`yomkcli.<cli_name>.verb` group 挂子命令、`main` 按选中动词分发到
-`VerbExtension.main`。
+## 扩展行为细节
 
-## 构建与安装
-
-```bash
-pip install ./cli          # 安装框架 + yomk 入口
-python3 build_whl.py       # 仅构建 whl（产物 dist/）
-python3 build_whl.py --install    # 构建 + 装进当前环境
-yomk                       # 无命令参数 → 顶层 help
-```
-
-版本号唯一来源：`yomkcli/cli/_version.py`（pyproject dynamic attr 构建
-期回落）。
+- `NAME` 由分发器从 entry point 名自动注入，实现方无需关心
+- `add_arguments` 的 `argv` 关键字参数：分发器透传原始参数，供需要窥视
+  原始参数的一级命令使用（`VerbExtension.add_arguments` 无此参数）
+- 空注册表（未装任何命令插件）：`-h` / `--help` 照常响应顶层 help，
+  其余调用报引导性错误
+- `main` 返回值即退出码（`None` 按 0 处理）
